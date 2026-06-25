@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA World Cup 2026 Simulator & Bracket Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Premium Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="logo-accent">🏆</span>
+        <div>
+          <h1>FIFA World Cup 2026</h1>
+          <p class="subtitle">Interactive Simulator & Path Analyzer</p>
+        </div>
+      </div>
+      <div class="header-actions" style="display: flex; gap: 0.75rem;">
+        <button id="reset-btn" class="btn btn-secondary">
+          <span class="btn-icon">🔄</span> Reset Scores
+        </button>
+        <button id="sync-scores-btn" class="btn btn-primary btn-glow">
+          <span class="btn-icon">⚡</span> Sync Live Scores
+        </button>
+      </div>
+    </div>
+    
+    <!-- Tab Navigation -->
+    <nav class="app-tabs">
+      <button class="tab-btn active" data-tab="tab-groups">
+        <span class="tab-icon">📊</span> Group Stage
+      </button>
+      <button class="tab-btn" data-tab="tab-bracket">
+        <span class="tab-icon">🌳</span> Knockout Bracket
+      </button>
+      <button class="tab-btn" data-tab="tab-analyzer">
+        <span class="tab-icon">🎯</span> Path Analyzer
+      </button>
+      <button class="tab-btn" data-tab="tab-third-place-info">
+        <span class="tab-icon">🏆</span> 3rd Place Analysis
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="app-content">
+    
+    <!-- Tab 1: Group Stage -->
+    <section id="tab-groups" class="tab-pane active">
+      <div class="groups-layout">
+        
+        <!-- Left Side: Matches List -->
+        <div class="matches-panel card">
+          <div class="panel-header">
+            <h2>Group Stage Matches</h2>
+            <div class="search-box">
+              <input type="text" id="match-search" placeholder="Search by team or group...">
+            </div>
+          </div>
+          <div class="matches-list-container">
+            <div id="matches-list" class="matches-list">
+              <!-- Matches rendered dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right Side: Standings & 3rd Place -->
+        <div class="standings-panel">
+          <!-- 12 Groups grid -->
+          <div class="groups-grid" id="groups-grid">
+            <!-- Group tables rendered dynamically -->
+          </div>
+          
+          <!-- Best 3rd Place Table -->
+          <div class="card third-place-card">
+            <div class="panel-header">
+              <h2>Best Third-Placed Teams Standings</h2>
+              <span class="badge badge-teal">Top 8 Advance</span>
+            </div>
+            <div class="table-container">
+              <table class="standings-table" id="third-place-table">
+                <thead>
+                  <tr>
+                    <th>Pos</th>
+                    <th>Grp</th>
+                    <th class="text-left">Team</th>
+                    <th>Pl</th>
+                    <th>W</th>
+                    <th>D</th>
+                    <th>L</th>
+                    <th>GF</th>
+                    <th>GA</th>
+                    <th>GD</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody id="third-place-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+    <!-- Tab 2: Knockout Bracket -->
+    <section id="tab-bracket" class="tab-pane">
+      <div class="bracket-container">
+        
+        <!-- Round of 32 Column -->
+        <div class="bracket-column">
+          <h3>Round of 32</h3>
+          <div class="bracket-matches" id="ko-r32">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Round of 16 Column -->
+        <div class="bracket-column">
+          <h3>Round of 16</h3>
+          <div class="bracket-matches" id="ko-r16">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Quarter Finals Column -->
+        <div class="bracket-column">
+          <h3>Quarter-finals</h3>
+          <div class="bracket-matches" id="ko-qf">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Semi Finals Column -->
+        <div class="bracket-column">
+          <h3>Semi-finals</h3>
+          <div class="bracket-matches" id="ko-sf">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Finals / Third Place Column -->
+        <div class="bracket-column finals-column">
+          <h3>Final & Bronze</h3>
+          <div class="bracket-matches" id="ko-finals">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+    <!-- Tab 3: Path Analyzer -->
+    <section id="tab-analyzer" class="tab-pane">
+      <div class="analyzer-layout">
+        
+        <!-- Team Selector and Current Status Card -->
+        <div class="analyzer-sidebar">
+          <div class="card team-selector-card">
+            <h2>Select a Team</h2>
+            <div class="select-wrapper">
+              <select id="analyzer-team-select">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            
+            <div id="analyzer-current-status" class="current-status-box">
+              <!-- Current status rendered dynamically -->
+            </div>
+          </div>
+          
+          <!-- Group Standing Rules Card -->
+          <div class="card group-rules-card" style="margin-top: 1.5rem;">
+            <h2 style="font-size: 1.1rem; font-weight: 600; color: var(--teal-accent); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
+              How 1st & 2nd Are Determined
+            </h2>
+            <p style="font-size: 0.82rem; color: var(--color-secondary); line-height: 1.5; margin-bottom: 0.75rem;">
+              The top two teams from each group qualify directly for the Round of 32. Standings are ranked using these tiebreaker rules in order:
+            </p>
+            <div class="rules-list" style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem;">
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--teal-accent);">1.</strong> <span>Points in all group matches.</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--teal-accent);">2.</strong> <span>Goal difference (GD) in all matches.</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--teal-accent);">3.</strong> <span>Goals scored (GF) in all matches.</span></div>
+              <div style="margin-top: 0.25rem; font-weight: 600; color: var(--color-primary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">If teams are still tied:</div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--gold-accent);">4.</strong> <span>Head-to-head points between tied teams.</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--gold-accent);">5.</strong> <span>Head-to-head goal difference.</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--gold-accent);">6.</strong> <span>Head-to-head goals scored.</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--color-secondary);">7.</strong> <span>Fair play card conduct (fewer points).</span></div>
+              <div style="display: flex; gap: 0.4rem;"><strong style="color: var(--color-secondary);">8.</strong> <span>Drawing of lots.</span></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Path Calculations Display -->
+        <div class="analyzer-results-panel">
+          <div class="card path-card">
+            <div class="path-header">
+              <h2>Potential Knockout Paths</h2>
+              <p>Explore where this team goes depending on their group stage finish.</p>
+            </div>
+            
+            <div class="path-scenarios">
+              
+              <!-- Finish as Group Winner -->
+              <div class="scenario-box collapsed">
+                <div class="scenario-header win-header">
+                  <h3>If they finish 1st (Group Winner) <span class="toggle-icon" style="transition: transform 0.2s;">▼</span></h3>
+                </div>
+                <div class="scenario-content" id="path-winner-content">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+              
+              <!-- Finish as Group Runner-Up -->
+              <div class="scenario-box collapsed">
+                <div class="scenario-header runner-header">
+                  <h3>If they finish 2nd (Group Runner-up) <span class="toggle-icon" style="transition: transform 0.2s;">▼</span></h3>
+                </div>
+                <div class="scenario-content" id="path-runner-content">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+              
+              <!-- Finish as Best 3rd Place -->
+              <div class="scenario-box collapsed">
+                <div class="scenario-header third-header">
+                  <h3>If they finish 3rd (Best 3rd Place) <span class="toggle-icon" style="transition: transform 0.2s;">▼</span></h3>
+                </div>
+                <div class="scenario-content" id="path-third-content">
+                  <!-- Dynamic -->
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+    <!-- Tab 4: 3rd Place Analysis -->
+    <section id="tab-third-place-info" class="tab-pane">
+      <div class="third-place-analysis-layout">
+        
+        <!-- Left Side: Selection Rules & Standings -->
+        <div class="analysis-left-panel">
+          <!-- Selection Rules Card -->
+          <div class="card rules-card" style="margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--teal-accent); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
+              How Best 3rd-Placed Teams Are Selected
+            </h2>
+            <p style="font-size: 0.88rem; color: var(--color-secondary); line-height: 1.5; margin-bottom: 1rem;">
+              In the 48-team 2026 format, the 12 groups produce 12 third-placed teams. The <strong>top 8</strong> of these 12 teams qualify for the Round of 32. Their ranking is determined by the following tiebreaker rules in order:
+            </p>
+            <div class="rules-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--teal-accent);">1.</strong> <span>Greatest number of points obtained in all group matches.</span></div>
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--teal-accent);">2.</strong> <span>Goal difference in all group matches.</span></div>
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--teal-accent);">3.</strong> <span>Greatest number of goals scored in all group matches.</span></div>
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--teal-accent);">4.</strong> <span>Greatest number of victories in all group matches.</span></div>
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--color-secondary);">5.</strong> <span style="color: var(--color-secondary);">Fair play conduct (fewer card points).</span></div>
+              <div style="display: flex; gap: 0.5rem;"><strong style="color: var(--color-secondary);">6.</strong> <span style="color: var(--color-secondary);">Drawing of lots.</span></div>
+            </div>
+          </div>
+          
+          <!-- Rankings Table Card -->
+          <div class="card standings-analysis-card">
+            <div class="panel-header">
+              <h2>Best 3rd-Placed Standings & Guarantees</h2>
+            </div>
+            <div class="table-container">
+              <table class="standings-table" id="third-place-analysis-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Group</th>
+                    <th class="text-left">Team</th>
+                    <th>Pts</th>
+                    <th>GD</th>
+                    <th>GF</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="third-place-analysis-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right Side: Contention Breakdown -->
+        <div class="analysis-right-panel card">
+          <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;">All Teams Qualification Analysis</h2>
+          <p style="font-size: 0.85rem; color: var(--color-secondary); margin-bottom: 1.5rem;">
+            Live mathematical status of each country based on simulated outcomes of remaining matches.
+          </p>
+          
+          <div class="status-sections" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Guaranteed Section -->
+            <div>
+              <h3 style="color: var(--green-accent); font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                <span>🔒 Guaranteed Round of 32</span>
+                <span class="badge" id="count-guaranteed" style="background-color: rgba(46, 196, 182, 0.12); color: var(--green-accent); border: 1px solid rgba(46, 196, 182, 0.25);">0</span>
+              </h3>
+              <div id="list-guaranteed" class="teams-grid-status">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+            
+            <!-- In Contention Section -->
+            <div>
+              <h3 style="color: var(--gold-accent); font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                <span>🔥 In Contention (Can Recover)</span>
+                <span class="badge" id="count-contention" style="background-color: rgba(255, 183, 3, 0.12); color: var(--gold-accent); border: 1px solid rgba(255, 183, 3, 0.25);">0</span>
+              </h3>
+              <div id="list-contention" class="teams-grid-status">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+            
+            <!-- Eliminated Section -->
+            <div>
+              <h3 style="color: var(--red-accent); font-size: 0.95rem; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 0.4rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                <span>❌ Eliminated (Can't Recover)</span>
+                <span class="badge" id="count-eliminated" style="background-color: rgba(230, 57, 70, 0.12); color: var(--red-accent); border: 1px solid rgba(230, 57, 70, 0.25);">0</span>
+              </h3>
+              <div id="list-eliminated" class="teams-grid-status">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+  </main>
+
+  <!-- Preloaded Data -->
+  <script src="data.js"></script>
+  <!-- Application JS -->
+  <script src="app.js"></script>
+</body>
+</html>
