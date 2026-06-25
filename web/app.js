@@ -500,6 +500,9 @@ document.addEventListener("DOMContentLoaded", () => {
   calculateAll();
   populateAnalyzerTeams();
   updateAnalyzer();
+  
+  // Silently fetch and sync live scores on page load
+  performLiveSync(false);
 });
 
 // Setup data from preloaded data.js
@@ -544,18 +547,37 @@ function setupTabs() {
 function setupListeners() {
   // Search box for group matches
   document.getElementById("match-search").addEventListener("input", (e) => {
-    const val = e.target.value.toLowerCase();
+    const val = e.target.value.toLowerCase().trim();
     const rows = document.querySelectorAll(".match-card");
+    
+    let filterGroup = null;
+    if (val.startsWith("grp:") || val.startsWith("group:")) {
+      const parts = val.split(":");
+      if (parts.length > 1) {
+        filterGroup = parts[1].trim();
+      }
+    }
+    
     rows.forEach(row => {
       const matchNum = row.getAttribute("data-num");
       const group = row.getAttribute("data-group").toLowerCase();
       const t1 = row.getAttribute("data-t1").toLowerCase();
       const t2 = row.getAttribute("data-t2").toLowerCase();
       
-      if (matchNum.includes(val) || group.includes(val) || t1.includes(val) || t2.includes(val)) {
-        row.style.display = "grid";
+      if (filterGroup !== null) {
+        // User is searching specifically for a group (e.g. grp:A or group:A)
+        if (filterGroup === "" || group === filterGroup || group.includes(filterGroup)) {
+          row.style.display = "grid";
+        } else {
+          row.style.display = "none";
+        }
       } else {
-        row.style.display = "none";
+        // General search
+        if (val === "" || matchNum.includes(val) || group.includes(val) || t1.includes(val) || t2.includes(val)) {
+          row.style.display = "grid";
+        } else {
+          row.style.display = "none";
+        }
       }
     });
   });
@@ -566,12 +588,6 @@ function setupListeners() {
 
   // Analyzer team select
   document.getElementById("analyzer-team-select").addEventListener("change", () => {
-    // Collapse all scenario boxes on team change
-    document.querySelectorAll(".scenario-box").forEach(box => {
-      box.classList.add("collapsed");
-      const icon = box.querySelector(".toggle-icon");
-      if (icon) icon.textContent = "▼";
-    });
     updateAnalyzer();
   });
 
@@ -606,16 +622,16 @@ function renderGroupMatches() {
     card.innerHTML = `
       <div class="match-num">#${m.matchNumber}</div>
       <div class="match-grp">${m.group}</div>
-      <div class="team-name team-home">
-        <span class="flag-icon">${getTeamFlag(m.homeTeam)}</span>
+      <div class="team-name team-home" title="${m.homeTeam}">
         <span class="name-text">${m.homeTeam}</span>
+        <span class="flag-icon">${getTeamFlag(m.homeTeam)}</span>
       </div>
       <input type="number" min="0" class="score-input score-home" data-match="${m.matchNumber}" value="${m.homeScore !== undefined ? m.homeScore : ""}">
-      <div class="vs-divider">v</div>
+      <div class="vs-divider">:</div>
       <input type="number" min="0" class="score-input score-away" data-match="${m.matchNumber}" value="${m.awayScore !== undefined ? m.awayScore : ""}">
-      <div class="team-name team-away">
-        <span class="name-text">${m.awayTeam}</span>
+      <div class="team-name team-away" title="${m.awayTeam}">
         <span class="flag-icon">${getTeamFlag(m.awayTeam)}</span>
+        <span class="name-text">${m.awayTeam}</span>
       </div>
     `;
     
@@ -1357,10 +1373,12 @@ function renderBracketColumn(elemId, matchNumbers, getMatchInfo, isFinals = fals
 // ==========================================
 function updateAnalyzer() {
   const select = document.getElementById("analyzer-team-select");
-  if (!select.value) return;
+  if (!select || !select.value) return;
   
   const team = select.value;
   const stats = state.teamsStats[team];
+  if (!stats) return;
+  
   const grp = stats.group;
   
   const analysis = analyzeQualifications(grp, team);
@@ -1877,15 +1895,17 @@ function resetSimulator() {
 // ==========================================
 // SYNC LIVE SCORES FROM GITHUB
 // ==========================================
-function syncLiveScores() {
+function performLiveSync(showFeedback = false) {
   const btn = document.getElementById("sync-scores-btn");
-  const originalText = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = `<span class="btn-icon">🔄</span> Syncing...`;
+  const originalText = btn ? btn.innerHTML : "";
+  if (showFeedback && btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="btn-icon">🔄</span> Syncing...`;
+  }
   
   const scoreUrl = "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json";
   
-  fetch(scoreUrl)
+  return fetch(scoreUrl)
     .then(res => {
       if (!res.ok) throw new Error("Network response was not ok");
       return res.json();
@@ -1967,23 +1987,31 @@ function syncLiveScores() {
       renderGroupMatches(); // Update match input boxes values
       updateAnalyzer();
       
-      btn.innerHTML = `<span class="btn-icon">✅</span> Sync Complete!`;
-      setTimeout(() => {
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-      }, 2000);
-      
-      alert(`Sync successful!\n- Updated ${updatedGroup} group stage matches.\n- Updated ${updatedKo} knockout matches.`);
+      if (showFeedback && btn) {
+        btn.innerHTML = `<span class="btn-icon">✅</span> Sync Complete!`;
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }, 2000);
+        
+        alert(`Sync successful!\n- Updated ${updatedGroup} group stage matches.\n- Updated ${updatedKo} knockout matches.`);
+      }
     })
     .catch(err => {
       console.error("Sync error:", err);
-      btn.innerHTML = `<span class="btn-icon">❌</span> Sync Failed`;
-      setTimeout(() => {
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-      }, 2000);
-      alert("Failed to sync live scores. Please check your network connection.");
+      if (showFeedback && btn) {
+        btn.innerHTML = `<span class="btn-icon">❌</span> Sync Failed`;
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }, 2000);
+        alert("Failed to sync live scores. Please check your network connection.");
+      }
     });
+}
+
+function syncLiveScores() {
+  performLiveSync(true);
 }
 
 // Normalization dictionary for team names
